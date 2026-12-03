@@ -10,10 +10,10 @@ This repository is a portable, editor-agnostic C++ learning monorepo. It is used
 - `src/basics/`, `src/exercises/`, `src/kirch-prinz/`: migrated owner practice code (contents never rewritten by agents except explicit user request).
 - `src/playground/main.cpp`: scratchpad target.
 - `src/dsa/`, `src/systems/`, `src/projects/`: topic/project stubs (README + `.gitkeep`) for the owner to fill.
-- `references/`: third-party/reference material (read-only, excluded from auto-target scanning).
 - `templates/exercise.cpp`: new exercise template with complexity header block.
 - `scripts/`: `run`, `build-current`, `new` (each `.sh` and `.ps1`).
 - `docs/`: `roadmap.md`, `setup.md`, `conventions.md`, `info.md`, and reports.
+- `references/`: third-party/reference material (read-only, excluded from auto-target scanning).
 - `build/` and `cmake-build-*`: generated output; never commit.
 
 ## Golden Rules (do not violate)
@@ -23,7 +23,7 @@ This repository is a portable, editor-agnostic C++ learning monorepo. It is used
 3. **Every new exercise file must include the complexity header block** (see `templates/exercise.cpp` and `docs/conventions.md`). If the problem is not solved yet, use `O(?)`.
 4. **Helpers live next to their program** (same directory). For multi-file programs in one directory, helpers are `.cpp/.hpp` in that folder and the auto-target includes other `.cpp` in the same directory together with each `main()` file (see `cmake/AutoTargets.cmake`).
 5. **Larger multi-directory projects:** add a directory with its own `CMakeLists.txt`; the auto-discovery skips into it (manual escape hatch). Do not force every project into a single file.
-6. No `-Werror` / `/WX`. Warnings are tolerated; do not “fix” existing code to silence warnings unless explicitly asked.
+6. No `-Werror` / `/WX`. Warnings are tolerated; do not "fix" existing code to silence warnings unless explicitly asked.
 7. No mandatory third-party dependencies. Core toolchain is CMake >= 3.28, a C++20 compiler, and Ninja.
 8. Cross-platform: prefer CMake + presets. Do not add platform-specific hacks without documenting them.
 9. Nothing is deleted by default. Unclassified items must be reported, not removed.
@@ -54,7 +54,7 @@ Notes:
 - Collapse repeated underscores and trim leading/trailing underscores.
 - Example: `src/basics/01-welcome-text-on-screen-line.cpp` -> `basics_01_welcome_text_on_screen_line`
 - Example: `src/playground/main.cpp` -> `playground_main`
-- Example: `src/exercises/misc/08-longest-consecutive-sequence/WithVectorSolution.cpp` -> `exercises_misc_08_longest_consecutive_sequence_WithVectorSolution`
+- Example: `src/dsa/arrays/two_sum.cpp` -> `dsa_arrays_two_sum`
 - Collision of computed names is a hard configure error.
 
 ## Exclusions
@@ -78,3 +78,13 @@ If a change would require editing existing practice source files to compile, sto
 - Small, focused commits (e.g. `build: ...`, `refactor: ...`, `docs: ...`, `chore: ...`).
 - Use `git mv` for relocations so history follows moves.
 - Do not amend commits that are already pushed unless the user explicitly asks.
+
+## Workflow for Agents
+
+1. **Read the current state**: Check `AGENTS.md`, `README.md`, `docs/conventions.md`, `docs/roadmap.md`, `cmake/AutoTargets.cmake`, scripts, templates, and editor configs before making any changes.
+2. **Never rewrite practice sources**: If a target fails to build, relax per-target flags or exclude+document — never edit the source file.
+3. **Prefer documented mechanisms**: Use the preset system, the auto-target discovery, and the shared scripts. Do not hardcode local paths.
+4. **New exercises**: Use `scripts/new.sh` / `scripts/new.ps1` with the template in `templates/exercise.cpp`. Ensure the new file has the complexity header block.
+5. **New projects**: Use `scripts/new.sh --project` / `scripts/new.ps1 --project` for folder starter structures, or create a manual `CMakeLists.txt` in the folder for larger projects.
+6. **Verification**: After any change, run `cmake --preset dev && cmake --build --preset dev`. If the build is not green, stop and record the issue.
+7. **Path handling**: Scripts accept paths with or without `src/` prefix, forward slashes on Windows, and absolute paths inside `src/`. Reject paths outside `src/` with a helpful message.
