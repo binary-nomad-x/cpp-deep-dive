@@ -1,38 +1,37 @@
-# --- OS Files ---
+# --- OS files ---
+.DS_Store
 Thumbs.db
 Desktop.ini
-.DS_Store
 
-# --- Compiled Executables (Windows) ---
-*.exe
-*.out
-*.app
+# --- Build output (generated) ---
+/build/
+/cmake-build-*/
+/out/
+/.cache/
+/compile_commands.json
+CMakeUserPresets.json
 
-# --- Object Files and Libraries ---
+# --- IDE / editor machine state ---
+/.idea/
+
+# --- Compiled objects / binaries ---
 *.o
 *.obj
 *.so
 *.dylib
 *.dll
 *.lib
-
-# --- IDE & Editor Folders ---
-# .vscode/
-.idea/
-*.swp
-*.swo
-
-# --- Debugging Files ---
+*.exe
+*.out
+*.app
 *.pdb
 *.ilk
 *.idb
 
-# --- Large/Temporary Files ---
+# --- Logs / temp ---
 *.log
-
-# --- Build Output ---
-build
-cmake-build-debug/
+*.swp
+*.swo
 
 # --- opencode plugin deps ---
 .opencode/node_modules/
