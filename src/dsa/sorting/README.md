@@ -1,0 +1,7 @@
+# Sorting
+
+Practice area for **sorting** problems.
+
+- Add one `.cpp` file per exercise (each file with `int main()`).
+- Keep helpers/headers next to the program that uses them.
+- Reconfigure/build: `cmake --preset dev && cmake --build --preset dev`
