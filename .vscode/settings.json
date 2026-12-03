@@ -1,25 +1,39 @@
 {
+  "cmake.useCMakePresets": "always",
   "cmake.configureOnOpen": true,
-  "cmake.buildDirectory": "${workspaceFolder}/build",
-  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
-  "workbench.colorCustomizations": {
-    "editor.background": "#211B17",
-    "editor.foreground": "#D8CFC7",
-    "sideBar.background": "#1B1613",
-    "sideBar.foreground": "#CFC3B8",
-    "activityBar.background": "#171210",
-    "activityBar.foreground": "#D2B9A5",
-    "titleBar.activeBackground": "#211A16",
-    "titleBar.activeForeground": "#D8CFC7",
-    "tab.activeBackground": "#2A211C",
-    "tab.activeForeground": "#E0D3C8",
-    "tab.inactiveBackground": "#1C1714",
-    "tab.inactiveForeground": "#93877E",
-    "statusBar.background": "#2A201B",
-    "statusBar.foreground": "#D8CFC7",
-    "panel.background": "#1C1714",
-    "terminal.background": "#181310",
-    "terminal.foreground": "#D8CFC7",
-    "editorGroupHeader.tabsBackground": "#1C1714"
+  "cmake.debugConfig": {
+    "type": "lldb"
+  },
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.arguments": [
+    "--background-index",
+    "--clang-tidy",
+    "--header-insertion=never",
+    "--completion-style=detailed"
+  ],
+  "files.associations": {
+    "*.h": "cpp",
+    "*.hpp": "cpp"
+  },
+  "search.exclude": {
+    "**/build": true,
+    "**/build/**": true,
+    "**/build*/**": true,
+    "**/cmake-build-*": true,
+    "**/.cache": true,
+    "**/references": true
+  },
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/build*/**": true,
+    "**/cmake-build-*/**": true,
+    "**/.cache/**": true,
+    "**/references/**": true
+  },
+  "[cpp]": {
+    "editor.formatOnSave": false
+  },
+  "[c]": {
+    "editor.formatOnSave": false
   }
 }

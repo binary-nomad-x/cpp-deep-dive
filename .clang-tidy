@@ -1,0 +1,19 @@
+Checks: >
+  -*,
+  bugprone-*,
+  performance-*,
+  clang-analyzer-*,
+  -modernize-*,
+  -readability-*,
+  -cppcoreguidelines-*,
+  -llvm-*,
+  -altera-*,
+  -fuchsia-*,
+  -google-*,
+  -hicpp-*,
+  -misc-*,
+  -portability-*
+WarningsAsErrors: ''
+HeaderFilterRegex: ''
+FormatStyle: none
+# Conservative rules for NEW code only. Never auto-fix existing practice files.

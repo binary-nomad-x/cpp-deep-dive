@@ -1,0 +1,32 @@
+{
+  "lsp": {
+    "clangd": {
+      "binary": {
+        "arguments": [
+          "--background-index",
+          "--clang-tidy",
+          "--header-insertion=never"
+        ]
+      }
+    }
+  },
+  "languages": {
+    "C++": {
+      "format_on_save": "off",
+      "tab_size": 4
+    },
+    "C": {
+      "format_on_save": "off",
+      "tab_size": 4
+    }
+  },
+  "file_types": {
+    "C++": [
+      "h",
+      "hpp",
+      "ipp",
+      "tpp",
+      "inl"
+    ]
+  }
+}

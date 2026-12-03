@@ -1,0 +1,34 @@
+[
+  {
+    "label": "Debug current file (CodeLLDB)",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "program": "$ZED_WORKTREE_ROOT/build/dev/current",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "build": {
+      "command": "bash",
+      "args": [
+        "scripts/build-current.sh",
+        "$ZED_FILE"
+      ],
+      "cwd": "$ZED_WORKTREE_ROOT"
+    }
+  },
+  {
+    "label": "Debug current file (CodeLLDB, Windows)",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "program": "$ZED_WORKTREE_ROOT/build/dev/current.exe",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "build": {
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "scripts/build-current.ps1",
+        "$ZED_FILE"
+      ],
+      "cwd": "$ZED_WORKTREE_ROOT"
+    }
+  }
+]
