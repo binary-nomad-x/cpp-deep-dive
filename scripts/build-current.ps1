@@ -13,24 +13,38 @@ $BuildDir = Join-Path $RootDir "build/dev"
 $BinDir = Join-Path $BuildDir "bin"
 
 $InputFile = $args[0]
+
+$AbsFile = ""
 if ([System.IO.Path]::IsPathRooted($InputFile)) {
   $AbsFile = [System.IO.Path]::GetFullPath($InputFile)
 } else {
-  $AbsFile = [System.IO.Path]::GetFullPath((Join-Path (Get-Location).Path $InputFile))
+  $cwd = (Get-Location).Path
+  $AbsFile = "$cwd\$InputFile"
 }
-$SrcNorm = [System.IO.Path]::GetFullPath($SrcDir)
-if (-not ($AbsFile.StartsWith($SrcNorm + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase) -or $AbsFile.Equals($SrcNorm, [System.StringComparison]::OrdinalIgnoreCase))) {
+
+$AbsFile = $AbsFile -replace '\\', '/'
+while ($AbsFile -match '//') {
+    $AbsFile = $AbsFile -replace '//', '/'
+}
+if ($AbsFile -ne '/' -and $AbsFile.EndsWith('/')) {
+    $AbsFile = $AbsFile.Substring(0, $AbsFile.Length - 1)
+}
+
+$srcNorm = [System.IO.Path]::GetFullPath($SrcDir) -replace '\\', '/'
+
+if (-not ($AbsFile.StartsWith($srcNorm + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase) -or $AbsFile.Equals($srcNorm, [System.StringComparison]::OrdinalIgnoreCase))) {
   Write-Error "error: file must be under src/: $AbsFile"
   exit 1
 }
 
-$RelPath = $AbsFile.Substring($SrcNorm.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
-$RelPath = $RelPath -replace '\\','/'
-$BaseNoExt = [System.IO.Path]::ChangeExtension($RelPath, $null).TrimEnd('.')
-$TargetName = $BaseNoExt -replace '[^A-Za-z0-9]', '_'
-$TargetName = $TargetName -replace '_+', '_'
-$TargetName = $TargetName.Trim('_')
-if ([string]::IsNullOrWhiteSpace($TargetName)) { $TargetName = 'target' }
+$relPath = $AbsFile.Substring($srcNorm.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+$relPath = $relPath -replace '\\','/'
+
+$baseNoExt = [System.IO.Path]::ChangeExtension($relPath, $null)
+$targetName = $baseNoExt -replace '[^A-Za-z0-9]', '_'
+$targetName = $targetName -replace '_+', '_'
+$targetName = $targetName.Trim('_')
+if ([string]::IsNullOrWhiteSpace($targetName)) { $targetName = 'target' }
 
 if (-not (Test-Path (Join-Path $BuildDir "CMakeCache.txt"))) {
   Write-Host "[build-current] configuring dev preset..." -ForegroundColor Cyan
@@ -39,19 +53,19 @@ if (-not (Test-Path (Join-Path $BuildDir "CMakeCache.txt"))) {
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-Write-Host "[build-current] building target: $TargetName" -ForegroundColor Cyan
+Write-Host "[build-current] building target: $targetName" -ForegroundColor Cyan
 Push-Location $RootDir
-try { cmake --build --preset dev --target $TargetName } finally { Pop-Location }
+try { cmake --build --preset dev --target $targetName } finally { Pop-Location }
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-$Exe = Join-Path $BinDir $TargetName
-$ExeWin = "$Exe.exe"
-$Dest = Join-Path $BuildDir "current"
-if (Test-Path $ExeWin) { $Exe = $ExeWin; $Dest = "$Dest.exe" }
-elseif (-not (Test-Path $Exe)) {
-  Write-Error "error: built executable not found: $Exe(.exe)"
+$exe = Join-Path $BinDir $targetName
+$exeWin = "$exe.exe"
+$dest = Join-Path $BuildDir "current"
+if (Test-Path $exeWin) { $exe = $exeWin; $dest = "$dest.exe" }
+elseif (-not (Test-Path $exe)) {
+  Write-Error "error: built executable not found: $exe(.exe)"
   exit 1
 }
 
-Copy-Item -Force $Exe $Dest
-Write-Host "[build-current] copied to $Dest" -ForegroundColor Cyan
+Copy-Item -Force $exe $dest
+Write-Host "[build-current] copied to $dest" -ForegroundColor Cyan

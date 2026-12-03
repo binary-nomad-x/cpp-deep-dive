@@ -11,41 +11,80 @@ if [[ $# -lt 1 ]]; then usage; fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-SRC_DIR="${ROOT_DIR}/src"
+SRC_DIR="$(cd "${ROOT_DIR}/src" && pwd)"
 BUILD_DIR="${ROOT_DIR}/build/dev"
 BIN_DIR="${BUILD_DIR}/bin"
 
 INPUT_FILE="$1"
 shift || true
 
-# Resolve input to an absolute path (spaces-safe).
-if [[ "${INPUT_FILE}" = /* ]] || [[ "${INPUT_FILE}" =~ ^[A-Za-z]:[\\/] ]]; then
-  ABS_FILE="${INPUT_FILE}"
-else
-  ABS_FILE="$(cd "$(pwd)" && pwd)/${INPUT_FILE}"
-fi
-# Normalize separators and resolve .. / . without requiring realpath.
-ABS_FILE="$(python3 -c 'import os,sys; print(os.path.normpath(os.path.abspath(sys.argv[1])))' "$ABS_FILE" 2>/dev/null || python -c 'import os,sys; print(os.path.normpath(os.path.abspath(sys.argv[1])))' "$ABS_FILE" 2>/dev/null || echo "$ABS_FILE")"
-SRC_DIR_NORM="$(python3 -c 'import os,sys; print(os.path.normpath(os.path.abspath(sys.argv[1])))' "$SRC_DIR" 2>/dev/null || python -c 'import os,sys; print(os.path.normpath(os.path.abspath(sys.argv[1])))' "$SRC_DIR" 2>/dev/null || echo "$SRC_DIR")"
+# ---- resolve the file path ----
+# We support these normalized forms:
+#   src/basics/01.cpp                 (relative, with src/ prefix)
+#   basics/01.cpp                     (relative, without src/ prefix - we prepend src/)
+#   /full/path/to/src/basics/01.cpp  (absolute, must contain /src/)
+# Reject: anything else.
 
-case "${ABS_FILE}" in
-  "${SRC_DIR_NORM}"/*|"${SRC_DIR_NORM}"\\*)
+REL_PATH=""  # relative path from src/ (forward slashes)
+
+case "${INPUT_FILE}" in
+  src/*)
+    # Form: src/basics/01.cpp -> relative part is basics/01.cpp
+    REL_PATH="${INPUT_FILE#src/}"
+    REL_PATH="${REL_PATH//\\//}"
+    ;;
+  src\\*)
+    # Form: src\basics\01.cpp (Windows backslash)
+    REL_PATH="${INPUT_FILE#src\\}"
+    REL_PATH="${REL_PATH//\\//}"
     ;;
   *)
-    echo "error: file must be under src/: ${ABS_FILE}" >&2
-    exit 1
+    # Not starting with src/
+    if [[ "${INPUT_FILE}" = /* ]] || [[ "${INPUT_FILE}" =~ ^[A-Za-z]:[\\/] ]]; then
+      # Absolute path - check if it's under src/
+      if [[ "${INPUT_FILE}" == *"/src/"* ]] || [[ "${INPUT_FILE}" == *"\\src\\"* ]] || [[ "${INPUT_FILE}" == *"/src" ]]; then
+        if [[ "${INPUT_FILE}" == *"/src/"* ]]; then
+          REL_PATH="${INPUT_FILE#*/src/}"
+        elif [[ "${INPUT_FILE}" == *"\\src\\"* ]]; then
+          REL_PATH="${INPUT_FILE#*\\src\\}"
+        else
+          REL_PATH="${INPUT_FILE#*/src}"
+        fi
+        REL_PATH="${REL_PATH//\\//}"
+      else
+        echo "error: absolute path must be under src/: ${INPUT_FILE}" >&2
+        exit 1
+      fi
+    else
+      # Relative path without src/ prefix - prepend src/
+      REL_PATH="src/${INPUT_FILE}"
+      REL_PATH="${REL_PATH//\\//}"
+    fi
     ;;
 esac
 
-# Compute relative path from src.
-REL_PATH="${ABS_FILE#${SRC_DIR_NORM}/}"
-REL_PATH="${REL_PATH#${SRC_DIR_NORM}\\}"
-REL_PATH="${REL_PATH//\\//}"
+# Verify the resolved path is under src/ by checking the full absolute path
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+ABSOLUTE="${REPO_ROOT}/src/${REL_PATH}"
+ABSOLUTE="$(echo "${ABSOLUTE}" | sed 's://*:/:g')"
+if [[ "${ABSOLUTE}" == */ ]]; then ABSOLUTE="${ABSOLUTE%/}"; fi
+
+SRC_DIR_ABS="${REPO_ROOT}/src"
+if [[ "${ABSOLUTE}" != "${SRC_DIR_ABS}"/* ]] && [[ "${ABSOLUTE}" != "${SRC_DIR_ABS}" ]]; then
+  echo "error: file must resolve under src/: ${ABSOLUTE}" >&2
+  exit 1
+fi
+
+# Use REL_PATH as the relative path from src/ for target naming
+TARGET_REL="${REL_PATH}"
+if [[ "${TARGET_REL}" == src/* ]]; then TARGET_REL="${TARGET_REL#src/}"; fi
+TARGET_REL="${TARGET_REL//\\//}"
 
 # Target name algorithm (must match cmake/AutoTargets.cmake and docs/conventions.md):
-#   relative path from scan root (src), strip extension, replace every non [A-Za-z0-9] with '_',
-#   collapse repeated '_', trim leading/trailing '_'.
-BASE_NO_EXT="${REL_PATH%.*}"
+BASE_NO_EXT="${TARGET_REL%.cpp}"
+BASE_NO_EXT="${BASE_NO_EXT%.cc}"
+BASE_NO_EXT="${BASE_NO_EXT%.cxx}"
+
 TARGET_NAME="$(printf '%s' "$BASE_NO_EXT" | sed -E 's/[^A-Za-z0-9]/_/g; s/_+/_/g; s/^_+//; s/_+$//')"
 if [[ -z "${TARGET_NAME}" ]]; then TARGET_NAME="target"; fi
 
@@ -60,9 +99,7 @@ echo "[run] building target: ${TARGET_NAME}" >&2
 
 # Locate executable (Windows .exe or Unix).
 EXE="${BIN_DIR}/${TARGET_NAME}"
-if [[ -f "${EXE}.exe" ]]; then
-  EXE="${EXE}.exe"
-fi
+if [[ -f "${EXE}.exe" ]]; then EXE="${EXE}.exe"; fi
 
 if [[ ! -f "${EXE}" ]]; then
   echo "error: built executable not found: ${EXE}(.exe)" >&2

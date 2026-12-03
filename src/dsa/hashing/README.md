@@ -1,7 +1,8 @@
 # Hashing
 
-Practice area for **hashing** problems.
+Practice area for hash-based DSA problems.
 
-- Add one `.cpp` file per exercise (each file with `int main()`).
-- Keep helpers/headers next to the program that uses them.
-- Reconfigure/build: `cmake --preset dev && cmake --build --preset dev`
+- **Typical problems:** first unique character, longest substring without repeating characters, design hashmap, sum of unique elements, fruit into baskets, longest palindrome formation
+- **Key techniques:** hash map / set, collision handling, modular arithmetic, rolling hash, frequency array
+- **How to run:** add a `.cpp` file with `int main()` in this folder, then `cmake --preset dev && cmake --build --preset dev --target dsa_hashing_<name>`
+- **Target naming:** `src/dsa/hashings/foo.cpp` → target `dsa_hashing_foo`
