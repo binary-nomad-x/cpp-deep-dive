@@ -16,26 +16,60 @@ $InputFile = $args[0]
 $RunArgs = @()
 if ($args.Count -gt 1) { $RunArgs = $args[1..($args.Count - 1)] }
 
+$AbsFile = ""
+
 if ([System.IO.Path]::IsPathRooted($InputFile)) {
   $AbsFile = [System.IO.Path]::GetFullPath($InputFile)
 } else {
-  $AbsFile = [System.IO.Path]::GetFullPath((Join-Path (Get-Location).Path $InputFile))
+  $cwd = (Get-Location).Path
+  $AbsFile = "$cwd\$InputFile"
 }
-$SrcNorm = [System.IO.Path]::GetFullPath($SrcDir)
-if (-not ($AbsFile.StartsWith($SrcNorm + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase) -or $AbsFile.Equals($SrcNorm, [System.StringComparison]::OrdinalIgnoreCase))) {
+
+# Normalize both paths to forward slashes for consistent comparison
+$AbsFile = $AbsFile -replace '\\', '/'
+$srcNorm = [System.IO.Path]::GetFullPath($SrcDir) -replace '\\', '/'
+
+# Remove duplicate forward slashes
+while ($AbsFile -match '//') {
+    $AbsFile = $AbsFile -replace '//', '/'
+}
+# Remove trailing slash if present (but keep root /)
+if ($AbsFile -ne '/' -and $AbsFile.EndsWith('/')) {
+    $AbsFile = $AbsFile.Substring(0, $AbsFile.Length - 1)
+}
+
+# Verify file is under src/ (case-insensitive, forward-slash normalized)
+if (-not ($AbsFile.StartsWith($srcNorm + '/', [System.StringComparison]::OrdinalIgnoreCase) -or $AbsFile.Equals($srcNorm, [System.StringComparison]::OrdinalIgnoreCase))) {
   Write-Error "error: file must be under src/: $AbsFile"
   exit 1
 }
 
-$RelPath = $AbsFile.Substring($SrcNorm.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
-$RelPath = $RelPath -replace '\\','/'
-$BaseNoExt = [System.IO.Path]::ChangeExtension($RelPath, $null).TrimEnd('.')
-# Target name algorithm (must match cmake/AutoTargets.cmake and docs/conventions.md)
-$TargetName = $BaseNoExt -replace '[^A-Za-z0-9]', '_'
-$TargetName = $TargetName -replace '_+', '_'
-$TargetName = $TargetName.Trim('_')
-if ([string]::IsNullOrWhiteSpace($TargetName)) { $TargetName = 'target' }
+Write-Host "Under src/: OK" -ForegroundColor Green
 
+# Compute relative path from src (forward slashes only)
+$relPath = $AbsFile.Substring($srcNorm.Length).TrimStart('/')
+$relPath = $relPath -replace '\\','/'
+
+Write-Host "relPath: $relPath" -ForegroundColor Green
+
+# Target name algorithm (must match cmake/AutoTargets.cmake and docs/conventions.md):
+$baseNoExt = [System.IO.Path]::ChangeExtension($relPath, $null)
+Write-Host "baseNoExt before: $baseNoExt" -ForegroundColor Cyan
+
+$targetName = $baseNoExt -replace '[^A-Za-z0-9]', '_'
+Write-Host "after filter 1:" $targetName -ForegroundColor Cyan
+
+$targetName = $targetName -replace '_+', '_'
+Write-Host "after filter 2:" $targetName -ForegroundColor Cyan
+
+$targetName = $targetName.Trim('_')
+Write-Host "after trim:" $targetName -ForegroundColor Cyan
+
+if ([string]::IsNullOrWhiteSpace($targetName)) { $targetName = 'target' }
+
+Write-Host "final targetName: $targetName" -ForegroundColor Green
+
+# Configure if needed.
 if (-not (Test-Path (Join-Path $BuildDir "CMakeCache.txt"))) {
   Write-Host "[run] configuring dev preset..." -ForegroundColor Cyan
   Push-Location $RootDir
@@ -43,19 +77,20 @@ if (-not (Test-Path (Join-Path $BuildDir "CMakeCache.txt"))) {
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-Write-Host "[run] building target: $TargetName" -ForegroundColor Cyan
+Write-Host "[run] building target: $targetName" -ForegroundColor Cyan
 Push-Location $RootDir
-try { cmake --build --preset dev --target $TargetName } finally { Pop-Location }
+try { cmake --build --preset dev --target $targetName } finally { Pop-Location }
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-$Exe = Join-Path $BinDir $TargetName
-$ExeWin = "$Exe.exe"
-if (Test-Path $ExeWin) { $Exe = $ExeWin }
-elseif (-not (Test-Path $Exe)) {
-  Write-Error "error: built executable not found: $Exe(.exe)"
+# Locate executable (Windows .exe or Unix).
+$exe = Join-Path $BinDir $targetName
+$exeWin = "$exe.exe"
+if (Test-Path $exeWin) { $exe = $exeWin }
+elseif (-not (Test-Path $exe)) {
+  Write-Error "error: built executable not found: $exe(.exe)"
   exit 1
 }
 
-Write-Host "[run] $Exe" -ForegroundColor Cyan
-& $Exe @RunArgs
+Write-Host "[run] $exe" -ForegroundColor Cyan
+& $exe @RunArgs
 exit $LASTEXITCODE
