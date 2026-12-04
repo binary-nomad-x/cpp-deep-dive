@@ -41,10 +41,10 @@ int lengthOfLongestSubstring(string s) {
 }
 
 int main() {
-    cout << "Test 1: " << lengthOfLongestSubstring("abcabcbb") << " (Expected: 3)" << endl;
-    cout << "Test 2: " << lengthOfLongestSubstring("bbbbb") << " (Expected: 1)" << endl;
-    cout << "Test 3: " << lengthOfLongestSubstring("pwwkew") << " (Expected: 3)" << endl;
-    cout << "Test 4: " << lengthOfLongestSubstring("") << " (Expected: 0)" << endl;
+    cout << "Test 1: " << lengthOfLongestSubstring("abcabcbb") << " (Expected: 3)" << '\n';
+    cout << "Test 2: " << lengthOfLongestSubstring("bbbbb") << " (Expected: 1)" << '\n';
+    cout << "Test 3: " << lengthOfLongestSubstring("pwwkew") << " (Expected: 3)" << '\n';
+    cout << "Test 4: " << lengthOfLongestSubstring("") << " (Expected: 0)" << '\n';
 
     return 0;
 }

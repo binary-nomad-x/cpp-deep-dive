@@ -48,10 +48,10 @@ int maxArea(vector<int>& height) {
 
 int main() {
     vector<int> test1 = {1, 8, 6, 2, 5, 4, 8, 3, 7};
-    cout << "Test 1: " << maxArea(test1) << " (Expected: 49)" << endl;
+    cout << "Test 1: " << maxArea(test1) << " (Expected: 49)" << '\n';
 
     vector<int> test2 = {1, 1};
-    cout << "Test 2: " << maxArea(test2) << " (Expected: 1)" << endl;
+    cout << "Test 2: " << maxArea(test2) << " (Expected: 1)" << '\n';
 
     return 0;
 }

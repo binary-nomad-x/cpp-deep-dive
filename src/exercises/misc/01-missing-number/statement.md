@@ -51,9 +51,9 @@ int main() {
     vector<int> test2 = {1, 2, 0};
     vector<int> test3 = {7, 8, 9, 11, 12};
 
-    cout << "Test 1: " << findSmallestMissing(test1) << " (Expected: 2)" << endl;
-    cout << "Test 2: " << findSmallestMissing(test2) << " (Expected: 3)" << endl;
-    cout << "Test 3: " << findSmallestMissing(test3) << " (Expected: 1)" << endl;
+    cout << "Test 1: " << findSmallestMissing(test1) << " (Expected: 2)" << '\n';
+    cout << "Test 2: " << findSmallestMissing(test2) << " (Expected: 3)" << '\n';
+    cout << "Test 3: " << findSmallestMissing(test3) << " (Expected: 1)" << '\n';
 
     return 0;
 }

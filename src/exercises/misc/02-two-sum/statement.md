@@ -48,15 +48,15 @@ vector<int> twoSum(vector<int>& nums, int target) {
 int main() {
     vector<int> test1 = {2, 7, 11, 15};
     vector<int> res1 = twoSum(test1, 9);
-    cout << "Test 1: [" << res1[0] << ", " << res1[1] << "] (Expected: [0, 1])" << endl;
+    cout << "Test 1: [" << res1[0] << ", " << res1[1] << "] (Expected: [0, 1])" << '\n';
 
     vector<int> test2 = {3, 2, 4};
     vector<int> res2 = twoSum(test2, 6);
-    cout << "Test 2: [" << res2[0] << ", " << res2[1] << "] (Expected: [1, 2])" << endl;
+    cout << "Test 2: [" << res2[0] << ", " << res2[1] << "] (Expected: [1, 2])" << '\n';
 
     vector<int> test3 = {3, 3};
     vector<int> res3 = twoSum(test3, 6);
-    cout << "Test 3: [" << res3[0] << ", " << res3[1] << "] (Expected: [0, 1])" << endl;
+    cout << "Test 3: [" << res3[0] << ", " << res3[1] << "] (Expected: [0, 1])" << '\n';
 
     return 0;
 }

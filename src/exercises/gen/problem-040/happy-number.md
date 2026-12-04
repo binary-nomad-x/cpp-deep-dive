@@ -5,7 +5,7 @@
 
 ## Problem Statement
 
-A happy number eventually reaches 1 when replaced by the sum of the squares of its digits; otherwise it loops endlessly. Determine whether n is happy.
+A happy number eventually reaches 1 when replaced by the sum of the squares of its digits; otherwise it loops '\n'essly. Determine whether n is happy.
 
 ## Input Format
 

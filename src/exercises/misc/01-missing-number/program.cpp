@@ -39,10 +39,10 @@ int main() {
     vector test3 = {7, 8, 9, 11, 12};
     vector test4 = {1, 1, 1};
 
-    cout << "Test 1: " << findSmallestMissing(test1) << " (Expected: 2)" << endl;
-    cout << "Test 2: " << findSmallestMissing(test2) << " (Expected: 3)" << endl;
-    cout << "Test 3: " << findSmallestMissing(test3) << " (Expected: 1)" << endl;
-    cout << "Test 4: " << findSmallestMissing(test4) << " (Expected: 2)" << endl;
+    cout << "Test 1: " << findSmallestMissing(test1) << " (Expected: 2)" << '\n';
+    cout << "Test 2: " << findSmallestMissing(test2) << " (Expected: 3)" << '\n';
+    cout << "Test 3: " << findSmallestMissing(test3) << " (Expected: 1)" << '\n';
+    cout << "Test 4: " << findSmallestMissing(test4) << " (Expected: 2)" << '\n';
 
     return 0;
 }

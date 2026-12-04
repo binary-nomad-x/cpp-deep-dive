@@ -6,7 +6,7 @@ using namespace std;
 
 static void pause() {
     // page: 12
-    cout << "BREAK" << endl;
+    cout << "BREAK" << '\n';
 }
 
 static void allTyps() {
@@ -42,21 +42,21 @@ static void allTyps() {
 
 static void showLimitsOfDataTypes() {
     // page: 18
-    cout << "int max " << INT_MAX << endl;
-    cout << "int min" << INT_MIN << endl;
-    cout << "unsigned int max " << UINT_MAX << endl;
-    cout << "short min " << SHRT_MIN << endl;
-    cout << "short max " << SHRT_MAX << endl;
-    cout << "unsinged short max " << USHRT_MAX << endl;
-    cout << "double max " << DBL_MAX << endl;
-    cout << "double min " << DBL_MIN << endl;
-    cout << "float epsilon" << FLT_EPSILON << endl;
+    cout << "int max " << INT_MAX << '\n';
+    cout << "int min" << INT_MIN << '\n';
+    cout << "unsigned int max " << UINT_MAX << '\n';
+    cout << "short min " << SHRT_MIN << '\n';
+    cout << "short max " << SHRT_MAX << '\n';
+    cout << "unsinged short max " << USHRT_MAX << '\n';
+    cout << "double max " << DBL_MAX << '\n';
+    cout << "double min " << DBL_MIN << '\n';
+    cout << "float epsilon" << FLT_EPSILON << '\n';
 
-    cout << "------------- other types --------------" << endl;
-    cout << sizeof(unsigned int) << endl;
-    cout << sizeof(int) << endl;
-    cout << sizeof(unsigned short) << endl;
-    cout << sizeof(long long) << endl;
+    cout << "------------- other types --------------" << '\n';
+    cout << sizeof(unsigned int) << '\n';
+    cout << sizeof(int) << '\n';
+    cout << sizeof(unsigned short) << '\n';
+    cout << sizeof(long long) << '\n';
 }
 
 static void escapedString() {

@@ -42,10 +42,10 @@ int trap(vector<int>& height) {
 
 int main() {
     vector<int> test1 = {0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1};
-    cout << "Test 1: " << trap(test1) << " (Expected: 6)" << endl;
+    cout << "Test 1: " << trap(test1) << " (Expected: 6)" << '\n';
 
     vector<int> test2 = {4, 2, 0, 3, 2, 5};
-    cout << "Test 2: " << trap(test2) << " (Expected: 9)" << endl;
+    cout << "Test 2: " << trap(test2) << " (Expected: 9)" << '\n';
 
     return 0;
 }

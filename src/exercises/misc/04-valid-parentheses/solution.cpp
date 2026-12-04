@@ -27,11 +27,11 @@ static bool isValid(const string& s) {
 }
 
 int main() {
-    cout << "Test 1: " << boolalpha << isValid("()") << " (Expected: true)" << endl;
-    cout << "Test 2: " << boolalpha << isValid("()[]{}") << " (Expected: true)" << endl;
-    cout << "Test 3: " << boolalpha << isValid("(]") << " (Expected: false)" << endl;
-    cout << "Test 4: " << boolalpha << isValid("([)]") << " (Expected: false)" << endl;
-    cout << "Test 5: " << boolalpha << isValid("{[]}") << " (Expected: true)" << endl;
+    cout << "Test 1: " << boolalpha << isValid("()") << " (Expected: true)" << '\n';
+    cout << "Test 2: " << boolalpha << isValid("()[]{}") << " (Expected: true)" << '\n';
+    cout << "Test 3: " << boolalpha << isValid("(]") << " (Expected: false)" << '\n';
+    cout << "Test 4: " << boolalpha << isValid("([)]") << " (Expected: false)" << '\n';
+    cout << "Test 5: " << boolalpha << isValid("{[]}") << " (Expected: true)" << '\n';
 
     return 0;
 }

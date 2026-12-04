@@ -58,7 +58,7 @@ int main() {
     vector<string> result = fizzBuzz(n);
 
     for (const string& s : result) {
-        cout << s << endl;
+        cout << s << '\n';
     }
 
     return 0;
