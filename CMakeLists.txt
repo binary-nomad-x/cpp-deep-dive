@@ -16,12 +16,12 @@ include(cmake/AutoTargets.cmake)
 # ---- compilation database at repo root (clangd discovery for VS Code / Zed) ----
 # CLion manages its own model; this root copy is for clangd-based editors.
 # The file is gitignored.
-if(CMAKE_EXPORT_COMPILE_COMMANDS)
-  add_custom_target(lcpp_copy_compile_commands ALL
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-      "${CMAKE_BINARY_DIR}/compile_commands.json"
-      "${CMAKE_SOURCE_DIR}/compile_commands.json"
-    COMMENT "Copying compile_commands.json to repository root for clangd"
-    VERBATIM
-  )
-endif()
+if (CMAKE_EXPORT_COMPILE_COMMANDS)
+    add_custom_target(lcpp_copy_compile_commands ALL
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_BINARY_DIR}/compile_commands.json"
+        "${CMAKE_SOURCE_DIR}/compile_commands.json"
+        COMMENT "Copying compile_commands.json to repository root for clangd"
+        VERBATIM
+    )
+endif ()
